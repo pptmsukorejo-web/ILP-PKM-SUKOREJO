@@ -271,7 +271,7 @@
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-bold text-slate-900">Capaian & Kelengkapan per Posyandu</h2>
-              <p class="text-xs text-slate-500">Geser ke samping untuk melihat seluruh Pos 51–92 (termasuk 72 & 72A)</p>
+              <p class="text-xs text-slate-500">Geser ke samping untuk melihat seluruh Pos 82–136 </p>
             </div>
           </div>
           <div class="overflow-x-auto custom-scrollbar">
@@ -908,7 +908,7 @@
       <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Matriks Evaluasi Bulanan per Posyandu (Pos 51–92 &amp; 72A)</h2>
+            <h2 class="text-base font-bold text-slate-900">Matriks Evaluasi Bulanan per Posyandu (Pos 82–136)</h2>
             <p class="text-xs text-slate-500">Predikat: <span class="text-emerald-700 font-semibold">Sangat Baik (≥85%)</span> · <span class="text-amber-700 font-semibold">Baik (70–84%)</span> · <span class="text-rose-700 font-semibold">Perlu Pembinaan (&lt;70%)</span></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -956,7 +956,7 @@
       <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Pengaturan Target Sasaran per Tahun (Pos 51–92 &amp; 72A)</h2>
+            <h2 class="text-base font-bold text-slate-900">Pengaturan Target Sasaran per Tahun (Pos 82–136)</h2>
             <p class="text-xs text-slate-500">Angka input di bawah adalah <strong>Target per Tahun</strong>. Pilih bulan pada <strong>Bulan Evaluasi</strong> di atas untuk melihat <strong>Target per Bulan</strong> (Target/Thn ÷ 12) secara otomatis.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -1354,7 +1354,7 @@
         </div>
         <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer pt-1">
           <input type="checkbox" id="mTargetApplyAll" class="rounded border-slate-300 text-brand-600" />
-          <span>Terapkan target ini ke seluruh Posyandu (Pos 51–92, 72A & Dalam Gedung)</span>
+          <span>Terapkan target ini ke seluruh Posyandu (Pos 82–136 & Dalam Gedung)</span>
         </label>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" id="cancelTargetModal" class="px-4 py-2 rounded-xl border border-slate-300 text-sm text-slate-700">Batal</button>
@@ -1732,22 +1732,13 @@ function doPost(e) {
 
     function buildDefaultPosyanduList() {
       const list = [];
-      for (let num = 51; num <= 92; num++) {
+      for (let num = 82; num <= 136; num++) {
         list.push({
           id: `pos${num}`,
           name: `Pos ${num}`,
           dusun: `Wilayah Pos ${num}`,
           targets: { bbl: 1, balita: 2, remaja: 2, dewasa: 3, lansia: 2 }
         });
-        if (num === 72) {
-          list.push({
-            id: 'pos72a',
-            name: 'Pos 72A',
-            dusun: 'Wilayah Pos 72A',
-            targets: { bbl: 1, balita: 2, remaja: 2, dewasa: 3, lansia: 2 }
-          });
-        }
-      }
       list.push({
         id: 'dalam_gedung',
         name: 'Dalam Gedung',
@@ -2584,7 +2575,7 @@ function doPost(e) {
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
           <p class="text-xs font-medium text-slate-500">${isBulanan ? 'Target per Bulan' : 'Total Target per Tahun'}</p>
           <p class="text-2xl font-bold text-slate-900 mt-1">${totalTargetAktif.toLocaleString('id-ID')}</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">${isBulanan ? `Target/Thn: ${totalTargetTahunan.toLocaleString('id-ID')} ÷ 12` : '43 Posyandu (Pos 51–92 & 72A)'}</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">${isBulanan ? `Target/Thn: ${totalTargetTahunan.toLocaleString('id-ID')} ÷ 12` : '43 Posyandu (Pos 82–136)'}</p>
         </div>
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
           <p class="text-xs font-medium text-slate-500">Total Tercapai (Hadir)</p>
@@ -3831,9 +3822,7 @@ function doPost(e) {
       const raw = String(val || '').toLowerCase().replace(/[^a-z0-9]/g, '');
       if (!raw) return fallbackId;
       if (raw.includes('dalamgedung') || raw.includes('gedung') || raw.includes('luarposyandu') || raw.includes('puskesmas')) return 'dalam_gedung';
-      if (raw.includes('72a')) return 'pos72a';
-      const numMatch = raw.match(/(5[1-9]|6[0-9]|7[0-9]|8[0-9]|9[0-2])/);
-      if (numMatch) return `pos${numMatch[1]}`;
+     if (numMatch) return `pos${numMatch[1]}`;
       const found = POSYANDU_LIST.find(p => raw.includes(p.id));
       return found ? found.id : fallbackId;
     }
@@ -4175,7 +4164,7 @@ function doPost(e) {
 
       const sBbl = buildKlasterSheet(
         [...baseHead, 'Riwayat_Penyakit', 'Riwayat_Penyakit_Saat_Ini', 'Gigi_Karies', 'Gigi_Tanggal', 'BB', 'PB', 'LK', 'KMS', 'BBU', 'PBU', 'Perkembangan', 'ASI', 'Imunisasi', 'TBC', 'Rujuk', 'Catatan'],
-        { Posyandu: 'Pos 51', Tanggal_Pemeriksaan: '27-12-2026', Nama: 'By. Ny. Aulia', NIK: '3509215512260001', Alamat: 'Dusun Krajan RT 01/01', Riwayat_Penyakit: 'Tidak ada', Riwayat_Penyakit_Saat_Ini: 'Tidak ada', Gigi_Karies: 'Tidak', Gigi_Tanggal: 'Tidak', BB: 3.2, PB: 49, LK: 34, KMS: 'N', BBU: 'Normal', PBU: 'Normal', Perkembangan: 'L', ASI: 'Ya', Imunisasi: 'HB0', TBC: 'Negatif', Rujuk: 'Tidak', Catatan: 'Contoh BBL (hapus jika tidak dipakai)' },
+        { Posyandu: 'Pos 82', Tanggal_Pemeriksaan: '27-12-2026', Nama: 'By. Ny. Aulia', NIK: '3509215512260001', Alamat: 'Dusun Krajan RT 01/01', Riwayat_Penyakit: 'Tidak ada', Riwayat_Penyakit_Saat_Ini: 'Tidak ada', Gigi_Karies: 'Tidak', Gigi_Tanggal: 'Tidak', BB: 3.2, PB: 49, LK: 34, KMS: 'N', BBU: 'Normal', PBU: 'Normal', Perkembangan: 'L', ASI: 'Ya', Imunisasi: 'HB0', TBC: 'Negatif', Rujuk: 'Tidak', Catatan: 'Contoh BBL (hapus jika tidak dipakai)' },
         false
       );
 
@@ -4442,7 +4431,7 @@ function doPost(e) {
       return {
         ...r,
         id: String(r.id || ('p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
-        posyanduId: String(r.posyanduId || 'pos51').trim(),
+        posyanduId: String(r.posyanduId || 'pos82').trim(),
         bulan: normalizeBulanValue(r.bulan),
         klaster: String(r.klaster || 'dewasa').trim(),
         nama: String(r.nama || '').trim(),
@@ -4796,7 +4785,7 @@ function doPost(e) {
         renderTargetTable();
       });
       document.getElementById('btnBulkTarget').addEventListener('click', () => {
-        openTargetModal('pos51');
+        openTargetModal('pos82');
         document.getElementById('mTargetApplyAll').checked = true;
       });
       document.getElementById('targetTableBody').addEventListener('change', e => {
