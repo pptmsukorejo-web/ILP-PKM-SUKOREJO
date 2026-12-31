@@ -120,7 +120,7 @@
           <span class="nav-label">Cloud Sync</span>
           <span id="autoSyncDot" class="nav-label ml-auto w-2 h-2 rounded-full bg-slate-300 shrink-0" title="Auto-Sync"></span>
         </button>
-        <p class="sidebar-footer-text text-[10px] text-slate-400 px-1 truncate">Pos 51–92 &amp; 72A · ILP × PKG</p>
+        <p class="sidebar-footer-text text-[10px] text-slate-400 px-1 truncate">Pos 82–136 &amp; Dalam Gedung · ILP × PKG</p>
       </div>
     </aside>
 
@@ -159,7 +159,7 @@
         <div>
           <label for="filterPosyandu" class="block text-xs font-medium text-slate-600 mb-1">Unit Posyandu</label>
           <select id="filterPosyandu" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
-            <option value="ALL">Semua Unit (43 Pos + Dalam Gedung)</option>
+            <option value="ALL">Semua Unit (55 Pos + Dalam Gedung)</option>
           </select>
         </div>
         <div>
@@ -1713,7 +1713,7 @@ function doPost(e) {
     // =========================================================================
     // KONFIGURASI 5 KLASTER SESUAI KARTU BANTU POSYANDU ILP / ILM MODIV
     // =========================================================================
-    const STORAGE_KEY = 'sim_posyandu_ilp_43pos_v5';
+    const STORAGE_KEY = 'sim_posyandu_ilp_55pos_82_136_v1';
     const PKG_TARGETS_KEY = 'sim_posyandu_pkg_targets_v1';
 
     const MONTHS = [
@@ -1739,6 +1739,7 @@ function doPost(e) {
           dusun: `Wilayah Pos ${num}`,
           targets: { bbl: 1, balita: 2, remaja: 2, dewasa: 3, lansia: 2 }
         });
+      }
       list.push({
         id: 'dalam_gedung',
         name: 'Dalam Gedung',
@@ -1906,8 +1907,8 @@ function doPost(e) {
 
     function buildInitialEvaluations() {
       return {
-        'pos72_2026-12': { hambatan: '1 lansia belum sempat hadir saat hari buka.', rtl: 'Kunjungan rumah minggu ke-4.', pj: 'Bidan Desa', status: 'Proses' },
-        'pos72a_2026-12': { hambatan: 'Sasaran remaja belum lengkap form HEEADSSS.', rtl: 'Koordinasi dengan kader remaja & sekolah.', pj: 'Kader Pos 72A', status: 'Terjadwal' }
+        'pos82_2026-12': { hambatan: '1 lansia belum sempat hadir saat hari buka.', rtl: 'Kunjungan rumah minggu ke-4.', pj: 'Bidan Desa', status: 'Proses' },
+        'pos83_2026-12': { hambatan: 'Sasaran remaja belum lengkap form HEEADSSS.', rtl: 'Koordinasi dengan kader remaja & sekolah.', pj: 'Kader Pos 83', status: 'Terjadwal' }
       };
     }
 
@@ -2575,7 +2576,7 @@ function doPost(e) {
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
           <p class="text-xs font-medium text-slate-500">${isBulanan ? 'Target per Bulan' : 'Total Target per Tahun'}</p>
           <p class="text-2xl font-bold text-slate-900 mt-1">${totalTargetAktif.toLocaleString('id-ID')}</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">${isBulanan ? `Target/Thn: ${totalTargetTahunan.toLocaleString('id-ID')} ÷ 12` : '43 Posyandu (Pos 82–136)'}</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">${isBulanan ? `Target/Thn: ${totalTargetTahunan.toLocaleString('id-ID')} ÷ 12` : '55 Posyandu (Pos 82–136) + Dalam Gedung'}</p>
         </div>
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
           <p class="text-xs font-medium text-slate-500">Total Tercapai (Hadir)</p>
@@ -3822,7 +3823,11 @@ function doPost(e) {
       const raw = String(val || '').toLowerCase().replace(/[^a-z0-9]/g, '');
       if (!raw) return fallbackId;
       if (raw.includes('dalamgedung') || raw.includes('gedung') || raw.includes('luarposyandu') || raw.includes('puskesmas')) return 'dalam_gedung';
-     if (numMatch) return `pos${numMatch[1]}`;
+      const numMatch = raw.match(/pos(\d+)/);
+      if (numMatch) {
+        const num = parseInt(numMatch[1], 10);
+        if (num >= 82 && num <= 136) return `pos${num}`;
+      }
       const found = POSYANDU_LIST.find(p => raw.includes(p.id));
       return found ? found.id : fallbackId;
     }
@@ -4897,7 +4902,7 @@ function doPost(e) {
         });
       });
       document.getElementById('btnResetDemoData').addEventListener('click', () => {
-        openConfirm('Kembalikan ke data simulasi awal 43 Posyandu & target default?', () => {
+        openConfirm('Kembalikan ke data simulasi awal 55 Posyandu (Pos 82–136) + Dalam Gedung & target default?', () => {
           state.records = buildInitialRecords();
           state.evaluations = buildInitialEvaluations();
           state.targets = buildDefaultTargets();
@@ -4922,7 +4927,7 @@ function doPost(e) {
         };
         if (document.getElementById('mTargetApplyAll').checked) {
           POSYANDU_LIST.forEach(p => { state.targets[p.id] = { ...newTgt }; });
-          showToast('Target diterapkan ke semua 43 Posyandu');
+          showToast('Target diterapkan ke semua 55 Posyandu + Dalam Gedung');
         } else {
           state.targets[posId] = newTgt;
           showToast(`Target ${getPosyanduById(posId).name} diperbarui`);
